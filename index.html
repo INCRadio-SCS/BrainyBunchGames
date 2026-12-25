@@ -488,8 +488,8 @@ function guess(c) {
   game.phrase.split("").forEach((ch,i)=>{if(ch===c&&!game.revealed[i]){game.revealed[i]=true;hits++;}});
   if(hits) {
     const pts=hits*(game.isSpeedRound?100:game.mult); game.players[game.current].score+=pts;
-    showMath(`CORRECT!\\n${hits} letters × ${game.isSpeedRound?100:game.mult} = +${pts}`,"#00ff88");
-  } else { game.players[game.current].score-=50; showMath("WRONG!\\n-50","#ff6666"); }
+    showMath(`CORRECT!\n${hits} letters × ${game.isSpeedRound?100:game.mult} = +${pts}`,"#00ff88");
+  } else { game.players[game.current].score-=50; showMath("WRONG!\n-50","#ff6666"); }
   finishTurn();
 }
 function solve() {
