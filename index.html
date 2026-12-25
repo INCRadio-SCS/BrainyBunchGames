@@ -19,13 +19,13 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
 .screen.active { display:flex; }
 #game { padding:0; height:100vh; min-height:550px; overflow:hidden; justify-content:flex-start; }
 .play-layout {
-  flex:1;
+  flex:1 1 auto;
   min-height:0;
   width:100%;
   display:grid;
-  grid-template-columns:minmax(270px, 30%) minmax(0, 70%);
-  gap:10px;
-  padding:10px;
+  grid-template-columns:minmax(285px, 32%) minmax(0, 68%);
+  gap:12px;
+  padding:12px;
   align-items:stretch;
 }
 .left-panel {
@@ -36,11 +36,12 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
   flex-direction:column;
   justify-content:flex-start;
   gap:10px;
-  padding:10px;
+  padding:12px;
   background:rgba(0,0,0,.20);
   border:1px solid #ffffff30;
   border-radius:12px;
-  overflow:auto;
+  overflow-y:auto;
+  overflow-x:hidden;
 }
 .scoreboard {
   width:100%;
@@ -52,7 +53,7 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
   border:2px solid var(--gold);
   border-radius:9px;
   padding:7px;
-  flex-shrink:0;
+  flex:0 0 auto;
 }
 #scores {
   display:flex;
@@ -76,15 +77,109 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
 .score.current { border-color:var(--green); background:#00ff8818; }
 .player-name { font-size:11px; text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .player-score { font-size:24px; color:var(--gold); font-weight:bold; }
+.keyboard {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  width:100%;
+  max-width:300px;
+  margin:0 auto;
+  flex:0 0 auto;
+}
+.key {
+  min-width:0;
+  height:clamp(25px,3.8vh,36px);
+  background:#222;
+  border:2px solid var(--gold);
+  border-radius:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:clamp(13px,1.5vw,18px);
+  font-weight:bold;
+}
+.key.disabled { opacity:.18; pointer-events:none; }
+.controls {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  margin-top:auto;
+  flex:0 0 auto;
+}
+.controls button { font-size:clamp(11px,1.25vw,15px); padding:9px 5px; margin:3px 0; }
+
+.video-panel {
+  min-width:0;
+  min-height:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  overflow:hidden;
+  background:rgba(0,0,0,.12);
+  border:1px solid #ffffff25;
+  border-radius:12px;
+  padding:12px;
+}
+.video-stage {
+  /* The stage itself owns the 16:9 shape; the iframe fills it exactly. */
+  position:relative;
+  display:block;
+  width:min(100%, calc((100vh - 300px) * 16 / 9));
+  aspect-ratio:16 / 9;
+  height:auto;
+  max-height:calc(100vh - 300px);
+  flex:0 0 auto;
+  margin:0 auto;
+  overflow:hidden;
+  background:#090909;
+  border:2px solid #ffffff55;
+  border-radius:10px;
+  box-shadow:0 5px 24px #0007;
+}
+.video-frame {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  aspect-ratio:auto;
+  background:#090909;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  box-shadow:none;
+}
+.video-frame iframe {
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+}
+#videoPlaceholder {
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:#aaa;
+  padding:15px;
+}
 .puzzle {
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-start;
   gap:7px;
   padding:10px 6px;
   width:100%;
   min-width:0;
+  flex:0 0 auto;
 }
 .puzzle-row { display:flex; justify-content:center; gap:5px; max-width:100%; flex-wrap:nowrap; }
 .word { display:flex; gap:2px; }
@@ -96,48 +191,6 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
   font-size:clamp(13px,1.8vw,24px); font-weight:bold; border-radius:4px; }
 .front { background:#222; border:1px solid #555; }
 .back { background:white; color:#111; transform:rotateY(180deg); }
-.keyboard { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; width:100%; max-width:230px; margin:0 auto; }
-.key { min-width:0; height:clamp(25px,3.8vh,36px); background:#222; border:2px solid var(--gold); border-radius:5px;
-  display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:clamp(13px,1.5vw,18px); font-weight:bold; }
-.key.disabled { opacity:.18; pointer-events:none; }
-.controls { display:flex; flex-direction:column; align-items:stretch; width:100%; margin-top:auto; }
-.controls button { font-size:clamp(11px,1.25vw,15px); padding:9px 5px; margin:3px 0; }
-.video-panel {
-  min-width:0;
-  min-height:0;
-  height:100%;
-  display:grid;
-  grid-template-rows:minmax(0,1fr) auto;
-  align-items:stretch;
-  justify-items:center;
-  overflow:hidden;
-  background:rgba(0,0,0,.12);
-  border:1px solid #ffffff25;
-  border-radius:12px;
-  padding:8px;
-}
-.video-stage {
-  width:100%;
-  min-height:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-}
-.video-frame {
-  width:min(100%, calc((100vh - 205px) * 16 / 9));
-  aspect-ratio:16 / 9;
-  height:auto;
-  max-height:100%;
-  background:#090909;
-  border:2px solid #ffffff55;
-  border-radius:10px;
-  overflow:hidden;
-  box-shadow:0 5px 24px #0007;
-  flex:0 1 auto;
-}
-.video-frame iframe { width:100%; height:100%; border:0; display:block; }
-#videoPlaceholder { height:100%; display:flex; align-items:center; justify-content:center; text-align:center; color:#aaa; padding:15px; }
 #multiplierBox { position:fixed; bottom:12px; right:12px; background:var(--green); color:black; padding:10px 15px;
   font-size:28px; font-weight:bold; border-radius:10px; display:none; z-index:20; }
 #feedbackBanner { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#080808f2;
@@ -150,21 +203,33 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
 .modal h2 { color:var(--gold); }
 #editPlayers { display:flex; flex-direction:column; gap:10px; width:90%; max-width:600px; }
 @media (max-width:700px) {
+  body { align-items:flex-start; }
   #game { height:auto; min-height:100vh; overflow:visible; }
-  .play-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(360px,1fr); }
+  .play-layout {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    flex:0 0 auto;
+  }
   .left-panel { height:auto; overflow:visible; }
-  .keyboard { max-width:260px; }
+  .keyboard { max-width:300px; }
   .controls { margin-top:0; }
-  .video-panel { min-height:360px; }
-  .video-frame { width:min(100%, calc((100vw - 30px) * 16 / 9)); max-height:100%; }
+  .video-panel { height:auto; min-height:0; overflow:visible; }
+  .video-stage {
+    width:min(100%, calc((100vw - 60px) * 16 / 9));
+    max-height:none;
+  }
   .tile { width:clamp(13px,3vw,25px); }
 }
 @media (min-width:701px) and (max-height:650px) {
   .play-layout { padding:6px; gap:6px; }
-  .left-panel { gap:5px; padding:6px; }
+  .left-panel { gap:5px; padding:7px; }
   .key { height:clamp(21px,3.2vh,29px); }
   .controls button { padding:6px 4px; }
-  .video-frame { width:min(100%, calc((100vh - 160px) * 16 / 9)); }
+  .video-panel { padding:7px; gap:6px; }
+  .video-stage {
+    width:min(100%, calc((100vh - 220px) * 16 / 9));
+    max-height:calc(100vh - 220px);
+  }
 }
 </style>
 </head>
