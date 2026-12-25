@@ -505,7 +505,7 @@ function solveCorrect() {
   }
   const total=remaining*multiplier+500;
   game.players[game.current].score=(Number(game.players[game.current].score)||0)+total; game.revealed=game.revealed.map(()=>true);
-  showMath(`SOLVED!\\n+${total}`,"gold"); finishTurn();
+  showMath(`SOLVED!\n+${total}`,"gold"); finishTurn();
 }
 function solveIncorrect() {
   closeSolveModal(); const remaining=game.revealed.filter(v=>!v).length;
@@ -516,7 +516,7 @@ function solveIncorrect() {
   }
   const penalty=remaining*multiplier;
   game.players[game.current].score=(Number(game.players[game.current].score)||0)-penalty;
-  showMath(`INCORRECT!\\n${remaining} letters = -${penalty}`,"red"); finishTurn();
+  showMath(`INCORRECT!\n${remaining} letters = -${penalty}`,"red"); finishTurn();
 }
 function closeSolveModal(){document.getElementById("solveModal").style.display="none";}
 function finishTurn() {
