@@ -301,9 +301,8 @@ input,select { font-size:17px; padding:8px 10px; border-radius:6px; border:2px s
 </div>
 
 <script>
-const SIGN_PHRASES = [{"phrase": "BALANCE", "videoId": "RXRVj_l1Tck"}, {"phrase": "ILLUSTRATE", "videoId": "9-hVzqp5ZB4"}, {"phrase": "BLANK MINDED", "videoId": "cA0TJmyBunI"}, {"phrase": "COOPERATION", "videoId": "mLRg3BfaGI8"}, {"phrase": "COIN TOSS", "videoId": "dWL7Me1P1UY"}, {"phrase": "WRONG", "videoId": "cAK6NgJe6Ag"}, {"phrase": "BACKPACK", "videoId": "qTDrn75Db_4"}, {"phrase": "POPCORN", "videoId": "RbUrl9IOOho"}, {"phrase": "HOW MANY", "videoId": "s6ut6RhPQnw"}, {"phrase": "GRADUATE", "videoId": "NbK84ilucrc"}, {"phrase": "QUOTATION MARKS", "videoId": "PfVxNVHchbA"}, {"phrase": "MEETING", "videoId": "gfl3TQ1Bd-Y"}, {"phrase": "CRAYON", "videoId": "oZh4gvwRe_8"}, {"phrase": "CHARACTER", "videoId": "Gki9Qh-GoBs"}, {"phrase": "PRESSURE", "videoId": "3U5hGjPJ_ZY"}, {"phrase": "ARITHMETIC", "videoId": "RQwTo2FNrWg"}, {"phrase": "KITCHEN", "videoId": "rNoELbF2aCM"}, {"phrase": "TEACHER", "videoId": "lhxkRCrcqYQ"}, {"phrase": "THREE OF US", "videoId": "ivYWkOCixAw"}, {"phrase": "ENGINEERING", "videoId": "1n1sBZbYrJo"}, {"phrase": "DICTIONARY", "videoId": "G8U2vo44uyM"}, {"phrase": "BEYOND", "videoId": "WVpjMDKqemc"}, {"phrase": "COMPETITION", "videoId": "lXFk1N0gnKA"}, {"phrase": "WITHOUT", "videoId": "9pdJoyMgGHA"}, {"phrase": "TORMENT", "videoId": "7aABH56pC4M"}, {"phrase": "ADHESIVE", "videoId": "jbbUhuoPeDo"}, {"phrase": "CALCULATOR", "videoId": "kguc6PWlJPY"}, {"phrase": "CHIEF EXECUTIVE OFFICER", "videoId": "OYPdYJGM2r0"}, {"phrase": "TOLERATE", "videoId": "A1q4Gzacw3k"}, {"phrase": "MOUNTAIN PROVINCE", "videoId": "Sd1Jr-kjJ18"}, {"phrase": "NEGATIVE", "videoId": "eS9h3lzrIwI"}, {"phrase": "GENERAL", "videoId": "EFw7UodcQfA"}, {"phrase": "TENDENCY", "videoId": "Kvk7JKOaG2o"}, {"phrase": "MATHEMATICS", "videoId": "pRg0ui1YzKY"}, {"phrase": "BREAKDOWN", "videoId": "HLFb_AZ9Zro"}, {"phrase": "COUNSELOR", "videoId": "eKus5rpmwNo"}, {"phrase": "BORDERLINE", "videoId": "YjoFyuwCBww"}, {"phrase": "BORING", "videoId": "cm2YIOdNJ68"}, {"phrase": "AUTHORITY", "videoId": "hLg_6eUoQj0"}, {"phrase": "BROKEN PROMISE", "videoId": "qk2vb-yqr6k"}, {"phrase": "MANILA", "videoId": "rFJ4nN9f858"}, {"phrase": "TRIGONOMETRY", "videoId": "jPOV92rCMaw"}, {"phrase": "PRESIDENT", "videoId": "EXBo8KnYVjA"}];
 const game = {
-  players:[], phrases:[...SIGN_PHRASES], current:0, phrase:"", videoId:"",
+  players:[], phrases:[], current:0, phrase:"", videoId:"",
   revealed:[], wheel:[], doubleWheel:[], mult:0, hasSpun:false, used:new Set(),
   isDouble:false, isSpeedRound:false, totalPuzzles:0, completedPuzzles:0
 };
@@ -326,13 +325,29 @@ function showScreen(id) {
   document.getElementById(id).classList.add("active");
 }
 function startGame() {
-  game.wheel=parseValues("wheelVals"); game.doubleWheel=parseValues("doubleVals");
-  if(!game.wheel.length||!game.doubleWheel.length) return alert("Enter valid wheel values.");
+  game.wheel=parseValues("wheelVals");
+  game.doubleWheel=parseValues("doubleVals");
+  if(!game.wheel.length || !game.doubleWheel.length) {
+    alert("Enter valid positive numbers for both multiplier wheels.");
+    return;
+  }
   showScreen("loader");
 }
 function loadPhraseFile() {
   const input=document.getElementById("phraseFile");
   const status=document.getElementById("fileStatus");
+
+  // Initialize the multiplier wheels here. Previously these values were only
+  // parsed by startGame(), which the actual setup flow did not call.
+  const standardValues=parseValues("wheelVals");
+  const doubleValues=parseValues("doubleVals");
+  if(!standardValues.length || !doubleValues.length) {
+    status.textContent="Please enter valid positive numbers for both multiplier wheels.";
+    return;
+  }
+  game.wheel=standardValues;
+  game.doubleWheel=doubleValues;
+
   if(!input.files || !input.files.length) {
     status.textContent="Please choose the CSD .txt file first.";
     return;
@@ -388,7 +403,9 @@ function nextRound(mode) {
   document.getElementById("nextButtons").style.display="none";
 }
 function resetTurnState() {
-  game.hasSpun=game.isSpeedRound; game.mult=game.isSpeedRound?100:0;
+  game.hasSpun=game.isSpeedRound;
+  game.mult=game.isSpeedRound?100:0;
+  game.players.forEach(p=>{p.score=Number.isFinite(Number(p.score))?Number(p.score):0;});
   document.getElementById("spinBtn").disabled=game.isSpeedRound;
   document.getElementById("solveBtn").disabled=!game.isSpeedRound;
   document.getElementById("multiplierBox").style.display="none";
@@ -431,18 +448,31 @@ function renderScores() {
   document.getElementById("scores").innerHTML=head+players;
 }
 function spin() {
-  if(game.isSpeedRound||game.hasSpun) return;
-  const pool=game.isDouble?game.doubleWheel:game.wheel, finalVal=pool[Math.floor(Math.random()*pool.length)];
+  if(game.isSpeedRound || game.hasSpun) return;
+  const pool=game.isDouble?game.doubleWheel:game.wheel;
+  if(!Array.isArray(pool) || !pool.length || !pool.every(v=>Number.isFinite(v) && v>0)) {
+    alert("The multiplier wheel has no valid values. Return to Game Values and enter positive numbers.");
+    return;
+  }
+  const finalVal=pool[Math.floor(Math.random()*pool.length)];
+  if(!Number.isFinite(finalVal) || finalVal<=0) {
+    alert("Could not select a valid multiplier. Please spin again.");
+    return;
+  }
   document.getElementById("spinBtn").disabled=true;
   let count=0;
   const interval=setInterval(()=>{
-    document.querySelector("#scores .round-display:nth-child(2) .round-numbers").textContent="×"+pool[Math.floor(Math.random()*pool.length)];
+    const preview=pool[Math.floor(Math.random()*pool.length)];
+    document.querySelector("#scores .round-display:nth-child(2) .round-numbers").textContent="×"+preview;
     if(count++>20) {
-      clearInterval(interval); game.mult=finalVal; game.hasSpun=true;
+      clearInterval(interval);
+      game.mult=finalVal;
+      game.hasSpun=true;
       document.querySelector("#scores .round-display:nth-child(2) .round-numbers").textContent="×"+finalVal;
       document.getElementById("multiplierBox").textContent="×"+finalVal;
       document.getElementById("multiplierBox").style.display="block";
-      document.getElementById("solveBtn").disabled=false; renderScores();
+      document.getElementById("solveBtn").disabled=false;
+      renderScores();
     }
   },60);
 }
@@ -462,14 +492,24 @@ function solve() {
 }
 function solveCorrect() {
   closeSolveModal(); const remaining=game.revealed.filter(v=>!v).length;
-  const total=remaining*(game.isSpeedRound?100:game.mult)+500;
-  game.players[game.current].score+=total; game.revealed=game.revealed.map(()=>true);
+  const multiplier=game.isSpeedRound?100:Number(game.mult);
+  if(!Number.isFinite(multiplier) || multiplier<=0) {
+    alert("A valid multiplier is required before solving this puzzle.");
+    return;
+  }
+  const total=remaining*multiplier+500;
+  game.players[game.current].score=(Number(game.players[game.current].score)||0)+total; game.revealed=game.revealed.map(()=>true);
   showMath(`SOLVED!\\n+${total}`,"gold"); finishTurn();
 }
 function solveIncorrect() {
   closeSolveModal(); const remaining=game.revealed.filter(v=>!v).length;
-  const penalty=remaining*(game.isSpeedRound?100:game.mult);
-  game.players[game.current].score-=penalty;
+  const multiplier=game.isSpeedRound?100:Number(game.mult);
+  if(!Number.isFinite(multiplier) || multiplier<=0) {
+    alert("A valid multiplier is required before applying the penalty.");
+    return;
+  }
+  const penalty=remaining*multiplier;
+  game.players[game.current].score=(Number(game.players[game.current].score)||0)-penalty;
   showMath(`INCORRECT!\\n${remaining} letters = -${penalty}`,"red"); finishTurn();
 }
 function closeSolveModal(){document.getElementById("solveModal").style.display="none";}
